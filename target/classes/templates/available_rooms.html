@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Available Rooms</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1 th:text="${title}">Available Rooms</h1>
+                <div class="filter-options">
+                    <a th:href="@{/rooms/available}" class="btn btn-outline">All Available</a>
+                    <a th:href="@{/rooms/filter(type='Standard')}" class="btn btn-outline">Standard</a>
+                    <a th:href="@{/rooms/filter(type='Deluxe')}" class="btn btn-outline">Deluxe</a>
+                    <a th:href="@{/rooms/filter(type='Suite')}" class="btn btn-outline">Suite</a>
+                </div>
+            </div>
+
+            <div class="rooms-grid" th:if="${rooms != null and !rooms.empty}">
+                <div class="room-card" th:each="room : ${rooms}">
+                    <div class="room-header">
+                        <h3 th:text="'Room ' + ${room.roomNo}">Room 101</h3>
+                        <span class="room-status" th:class="'status-' + ${room.status.name().toLowerCase()}" 
+                              th:text="${room.status.name()}">AVAILABLE</span>
+                    </div>
+                    <div class="room-details">
+                        <p><strong>Type:</strong> <span th:text="${room.type}">Standard</span></p>
+                        <p><strong>Price:</strong> ₹<span th:text="${#numbers.formatDecimal(room.price, 0, 0)}">800</span>/night</p>
+                        <p><strong>Status:</strong> <span th:text="${room.status.name()}">AVAILABLE</span></p>
+                    </div>
+                    <div class="room-actions">
+                        <a th:href="@{/bookings/form}" class="btn btn-primary" 
+                           th:if="${room.status.name() == 'AVAILABLE'}">Book Now</a>
+                        <span class="btn btn-disabled" th:unless="${room.status.name() == 'AVAILABLE'}">Not Available</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${rooms == null or rooms.empty}">
+                <h3>No rooms available</h3>
+                <p>There are currently no rooms matching your criteria.</p>
+                <a th:href="@{/rooms/all}" class="btn btn-primary">View All Rooms</a>
+            </div>
+
+            <div class="page-actions">
+                <a th:href="@{/}" class="btn btn-secondary">Back to Home</a>
+                <a th:href="@{/bookings/form}" class="btn btn-primary">Book a Room</a>
+            </div>
+        </div>
+    </main>
+
+    
+
+</body>
+</html>

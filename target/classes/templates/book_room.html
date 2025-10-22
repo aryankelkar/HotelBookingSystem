@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Book a Room</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1 th:text="${title}">Book a Room</h1>
+            </div>
+
+            <div class="alert alert-error" th:if="${error}">
+                <p th:text="${error}">Error message</p>
+            </div>
+
+            <div class="booking-form-container">
+                <form th:action="@{/bookings/create}" th:object="${booking}" method="post" class="booking-form">
+                    <div class="form-group">
+                        <label for="customerName">Customer Name:</label>
+                        <input type="text" id="customerName" th:field="*{customerName}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roomNo">Select Room:</label>
+                        <select id="roomNo" th:field="*{roomNo}" required>
+                            <option value="">-- Select a Room --</option>
+                            <option th:each="room : ${availableRooms}" 
+                                    th:value="${room.roomNo}" 
+                                    th:text="'Room ' + ${room.roomNo} + ' - ' + ${room.type} + ' (₹' + ${#numbers.formatDecimal(room.price, 0, 0)} + '/night)'">
+                                Room 101 - Standard (₹800/night)
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkInDate">Check-in Date:</label>
+                        <input type="date" id="checkInDate" th:field="*{checkInDate}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkOutDate">Check-out Date:</label>
+                        <input type="date" id="checkOutDate" th:field="*{checkOutDate}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number:</label>
+                        <input type="tel" id="phone" th:field="*{phone}" placeholder="Enter phone number">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address:</label>
+                        <input type="email" id="email" th:field="*{email}" placeholder="Enter email address">
+                    </div>
+
+                    <!-- Pricing Calculator -->
+                    <div class="pricing-calculator" id="pricingCalculator" style="display: none;">
+                        <h3>Booking Summary</h3>
+                        <div class="pricing-details">
+                            <div class="pricing-row">
+                                <span>Room Type:</span>
+                                <span id="selectedRoomType">-</span>
+                            </div>
+                            <div class="pricing-row">
+                                <span>Price per night:</span>
+                                <span id="roomPrice">₹0</span>
+                            </div>
+                            <div class="pricing-row">
+                                <span>Stay duration:</span>
+                                <span id="stayDuration">0 days</span>
+                            </div>
+                            <div class="pricing-row total-cost">
+                                <span><strong>Total Cost:</strong></span>
+                                <span id="totalCost"><strong>₹0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{/}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Create Booking</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="available-rooms-info" th:if="${availableRooms != null and !availableRooms.empty}">
+                <h3>Available Rooms:</h3>
+                <div class="rooms-mini-grid">
+                    <div class="room-mini-card" th:each="room : ${availableRooms}">
+                        <h4 th:text="'Room ' + ${room.roomNo}">Room 101</h4>
+                        <p th:text="${room.type}">Standard</p>
+                        <p th:text="'₹' + ${#numbers.formatDecimal(room.price, 0, 0)} + '/night'">₹800/night</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${availableRooms == null or availableRooms.empty}">
+                <h3>No rooms available for booking</h3>
+                <p>All rooms are currently occupied or under maintenance.</p>
+                <a th:href="@{/rooms/all}" class="btn btn-primary">View All Rooms</a>
+            </div>
+        </div>
+    </main>
+
+    
+
+    <script th:inline="javascript">
+        // Room data for pricing calculation
+        const roomData = /*[[${roomsJson}]]*/ [];
+        
+        // Convert array to object for efficient lookup
+        const roomDataMap = roomData.reduce((map, room) => {
+            map[room.roomNo] = { type: room.type, price: room.price };
+            return map;
+        }, {});
+
+        // Set minimum date to today
+        document.getElementById('checkInDate').min = new Date().toISOString().split('T')[0];
+        document.getElementById('checkOutDate').min = new Date().toISOString().split('T')[0];
+
+        // Update checkout date minimum when check-in date changes
+        document.getElementById('checkInDate').addEventListener('change', function() {
+            const checkInDate = this.value;
+            const checkOutInput = document.getElementById('checkOutDate');
+            if (checkInDate) {
+                const nextDay = new Date(checkInDate);
+                nextDay.setDate(nextDay.getDate() + 1);
+                checkOutInput.min = nextDay.toISOString().split('T')[0];
+                if (checkOutInput.value && checkOutInput.value <= checkInDate) {
+                    checkOutInput.value = nextDay.toISOString().split('T')[0];
+                }
+            }
+            calculatePricing();
+        });
+
+        // Update checkout date and recalculate pricing
+        document.getElementById('checkOutDate').addEventListener('change', function() {
+            calculatePricing();
+        });
+
+        // Update pricing when room selection changes
+        document.getElementById('roomNo').addEventListener('change', function() {
+            calculatePricing();
+        });
+
+        // Calculate and display pricing
+        function calculatePricing() {
+            const roomSelect = document.getElementById('roomNo');
+            const checkInDate = document.getElementById('checkInDate').value;
+            const checkOutDate = document.getElementById('checkOutDate').value;
+            const pricingCalculator = document.getElementById('pricingCalculator');
+
+            if (!roomSelect.value || !checkInDate || !checkOutDate) {
+                pricingCalculator.style.display = 'none';
+                return;
+            }
+
+            const selectedRoom = roomDataMap[roomSelect.value];
+            if (!selectedRoom) {
+                pricingCalculator.style.display = 'none';
+                return;
+            }
+
+            const daysDiff = Math.ceil((new Date(checkOutDate) - new Date(checkInDate)) / (1000 * 60 * 60 * 24));
+            
+            if (daysDiff > 0) {
+                const totalCost = daysDiff * selectedRoom.price;
+                
+                // Update display efficiently
+                document.getElementById('selectedRoomType').textContent = selectedRoom.type;
+                document.getElementById('roomPrice').textContent = `₹${selectedRoom.price.toFixed(0)}`;
+                document.getElementById('stayDuration').textContent = `${daysDiff} day${daysDiff > 1 ? 's' : ''}`;
+                document.getElementById('totalCost').innerHTML = `<strong>₹${totalCost.toFixed(0)}</strong>`;
+                
+                pricingCalculator.style.display = 'block';
+            } else {
+                pricingCalculator.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

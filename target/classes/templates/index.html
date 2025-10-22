@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Hotel Booking System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <main>
+        <div class="container">
+            <div class="welcome-section">
+                <h1 th:text="${title}">Welcome to Hotel Booking System</h1>
+                <p th:text="${message}">Manage your hotel bookings efficiently</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>🔍 View Rooms</h3>
+                    <p>Browse all available rooms and their details</p>
+                    <a th:href="@{/rooms/available}" class="btn btn-primary">View Available Rooms</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>📝 Book Room</h3>
+                    <p>Make a new booking for available rooms</p>
+                    <a th:href="@{/bookings/form}" class="btn btn-primary">Book a Room</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>📋 View Bookings</h3>
+                    <p>Check all current and past bookings</p>
+                    <a th:href="@{/bookings/all}" class="btn btn-primary">View All Bookings</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>✅ Check-In</h3>
+                    <p>Process guest check-ins</p>
+                    <a th:href="@{/bookings/checkin}" class="btn btn-success">Check-In</a>
+                </div>
+
+                <div class="feature-card">
+                    <h3>🚪 Check-Out</h3>
+                    <p>Process guest check-outs</p>
+                    <a th:href="@{/bookings/checkout}" class="btn btn-warning">Check-Out</a>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    
+
+</body>
+</html>

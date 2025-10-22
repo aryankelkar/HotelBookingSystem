@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">All Bookings</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1 th:text="${title}">All Bookings</h1>
+                <a th:href="@{/bookings/form}" class="btn btn-primary">New Booking</a>
+            </div>
+
+            <div class="alert alert-success" th:if="${success}">
+                <p th:text="${success}">Success message</p>
+            </div>
+
+            <div class="alert alert-error" th:if="${error}">
+                <p th:text="${error}">Error message</p>
+            </div>
+
+            <div class="bookings-container" th:if="${bookings != null and !bookings.empty}">
+                <div class="booking-card" th:each="booking : ${bookings}">
+                    <div class="booking-header">
+                        <h3 th:text="'Booking #' + ${booking.bookingId}">Booking #1</h3>
+                        <span class="booking-status" th:class="'status-' + ${booking.status.name().toLowerCase().replace('_', '-')}" 
+                              th:text="${booking.status.name().replace('_', ' ')}">BOOKED</span>
+                    </div>
+                    
+                    <div class="booking-details">
+                        <div class="detail-row">
+                            <span class="label">Customer:</span>
+                            <span th:text="${booking.customerName}">John Doe</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Room:</span>
+                            <span th:text="'Room ' + ${booking.roomNo}">Room 101</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Booking Date:</span>
+                            <span th:text="${#temporals.format(booking.bookingDate, 'yyyy-MM-dd')}">2024-01-15</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.checkInDate != null}">
+                            <span class="label">Check-in Date:</span>
+                            <span th:text="${#temporals.format(booking.checkInDate, 'yyyy-MM-dd')}">2024-01-16</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.checkOutDate != null}">
+                            <span class="label">Check-out Date:</span>
+                            <span th:text="${#temporals.format(booking.checkOutDate, 'yyyy-MM-dd')}">2024-01-18</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.phone != null and !booking.phone.isEmpty()}">
+                            <span class="label">Phone:</span>
+                            <span th:text="${booking.phone}">+91 9876543210</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.email != null and !booking.email.isEmpty()}">
+                            <span class="label">Email:</span>
+                            <span th:text="${booking.email}">john.doe@example.com</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.roomType != null}">
+                            <span class="label">Room Type:</span>
+                            <span th:text="${booking.roomType}">Standard</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.roomPrice > 0}">
+                            <span class="label">Price per night:</span>
+                            <span th:text="'₹' + ${#numbers.formatDecimal(booking.roomPrice, 0, 0)}">₹800</span>
+                        </div>
+                        <div class="detail-row" th:if="${booking.totalCost > 0}">
+                            <span class="label"><strong>Total Cost:</strong></span>
+                            <span class="total-cost-display" th:text="'₹' + ${#numbers.formatDecimal(booking.totalCost, 0, 0)}"><strong>₹2,400</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="booking-actions" th:if="${booking.status.name() == 'BOOKED'}">
+                        <form th:action="@{/bookings/checkin/{id}(id=${booking.bookingId})}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-success btn-sm">Check-In</button>
+                        </form>
+                    </div>
+
+                    <div class="booking-actions" th:if="${booking.status.name() == 'CHECKED_IN'}">
+                        <form th:action="@{/bookings/checkout/{id}(id=${booking.bookingId})}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-warning btn-sm">Check-Out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${bookings == null or bookings.empty}">
+                <h3>No bookings found</h3>
+                <p>There are currently no bookings in the system.</p>
+                <a th:href="@{/bookings/form}" class="btn btn-primary">Create First Booking</a>
+            </div>
+
+            <div class="page-actions">
+                <a th:href="@{/}" class="btn btn-secondary">Back to Home</a>
+                <a th:href="@{/bookings/checkin}" class="btn btn-success">Check-In</a>
+                <a th:href="@{/bookings/checkout}" class="btn btn-warning">Check-Out</a>
+            </div>
+        </div>
+    </main>
+
+
+</body>
+</html>

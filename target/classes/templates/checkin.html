@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Check-In</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1 th:text="${title}">Check-In</h1>
+            </div>
+
+            <div class="alert alert-success" th:if="${success}">
+                <p th:text="${success}">Success message</p>
+            </div>
+
+            <div class="alert alert-error" th:if="${error}">
+                <p th:text="${error}">Error message</p>
+            </div>
+
+            <div class="checkin-container" th:if="${bookings != null and !bookings.empty}">
+                <h3>Bookings Ready for Check-In:</h3>
+                <div class="bookings-grid">
+                    <div class="booking-card" th:each="booking : ${bookings}">
+                        <div class="booking-header">
+                            <h4 th:text="'Booking #' + ${booking.bookingId}">Booking #1</h4>
+                            <span class="booking-status status-booked">BOOKED</span>
+                        </div>
+                        
+                        <div class="booking-details">
+                            <div class="detail-row">
+                                <span class="label">Customer:</span>
+                                <span th:text="${booking.customerName}">John Doe</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Room:</span>
+                                <span th:text="'Room ' + ${booking.roomNo}">Room 101</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Booking Date:</span>
+                                <span th:text="${#temporals.format(booking.bookingDate, 'yyyy-MM-dd')}">2024-01-15</span>
+                            </div>
+                            <div class="detail-row" th:if="${booking.checkInDate != null}">
+                                <span class="label">Check-in Date:</span>
+                                <span th:text="${#temporals.format(booking.checkInDate, 'yyyy-MM-dd')}">2024-01-16</span>
+                            </div>
+                        </div>
+
+                        <div class="booking-actions">
+                            <form th:action="@{/bookings/checkin/{id}(id=${booking.bookingId})}" method="post">
+                                <button type="submit" class="btn btn-success">Check-In Guest</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${bookings == null or bookings.empty}">
+                <h3>No bookings ready for check-in</h3>
+                <p>There are currently no booked reservations waiting for check-in.</p>
+                <a th:href="@{/bookings/form}" class="btn btn-primary">Create New Booking</a>
+            </div>
+
+            <div class="page-actions">
+                <a th:href="@{/}" class="btn btn-secondary">Back to Home</a>
+                <a th:href="@{/bookings/all}" class="btn btn-info">View All Bookings</a>
+            </div>
+        </div>
+    </main>
+
+   
+</body>
+</html>
+
